@@ -49,6 +49,7 @@ describe("breakEvenOccupancy", () => {
     const r = breakEvenOccupancy({
       monthlyCosts: 2400,
       nightlyRate: 120,
+      hostFeePct: 0,
       cleaningMarginPerStay: 25,
       avgStayNights: 3,
     });
@@ -63,6 +64,7 @@ describe("breakEvenOccupancy", () => {
     const r = breakEvenOccupancy({
       monthlyCosts: 1000,
       nightlyRate: 0,
+      hostFeePct: 3,
       cleaningMarginPerStay: 0,
       avgStayNights: 3,
     });
@@ -74,10 +76,57 @@ describe("breakEvenOccupancy", () => {
     const r = breakEvenOccupancy({
       monthlyCosts: 9000,
       nightlyRate: 100,
+      hostFeePct: 3,
       cleaningMarginPerStay: 0,
       avgStayNights: 2,
     });
     expect(r.reachable).toBe(false);
+  });
+
+  it("takes the host fee off nightly revenue before counting stays", () => {
+    const r = breakEvenOccupancy({
+      monthlyCosts: 2310,
+      nightlyRate: 120,
+      hostFeePct: 15,
+      cleaningMarginPerStay: 25,
+      avgStayNights: 3,
+    });
+    // 120*3 = 360, less 15% = 306, plus 25 = 331 a stay; ceil(2310/331) = 7.
+    // Without the fee it would claim 6 stays.
+    expect(r.staysNeeded).toBe(7);
+    expect(r.nightsNeeded).toBe(21);
+    expect(r.contributionPerNight).toBe(110.33);
+  });
+
+  it("agrees with the income projection at the break-even point", () => {
+    const monthlyCosts = 1350;
+    const r = breakEvenOccupancy({
+      monthlyCosts,
+      nightlyRate: 100,
+      hostFeePct: 10,
+      cleaningMarginPerStay: 0,
+      avgStayNights: 1,
+    });
+    expect(r.nightsNeeded).toBe(15);
+    const p = incomeProjection({
+      nightlyRate: 100,
+      occupancyPct: r.occupancyPct,
+      hostFeePct: 10,
+      monthlyCosts,
+    });
+    expect(p.monthlyNet).toBe(0);
+  });
+
+  it("rejects a host fee over 100 percent", () => {
+    expect(() =>
+      breakEvenOccupancy({
+        monthlyCosts: 1000,
+        nightlyRate: 100,
+        hostFeePct: 101,
+        cleaningMarginPerStay: 0,
+        avgStayNights: 1,
+      })
+    ).toThrow(RangeError);
   });
 });
 
@@ -126,6 +175,17 @@ describe("incomeProjection", () => {
     expect(r.monthlyGross).toBe(2619);
     expect(r.monthlyNet).toBe(819);
     expect(r.annualNet).toBe(9828);
+  });
+
+  it("rejects a host fee over 100 percent", () => {
+    expect(() =>
+      incomeProjection({
+        nightlyRate: 100,
+        occupancyPct: 50,
+        hostFeePct: 101,
+        monthlyCosts: 0,
+      })
+    ).toThrow(RangeError);
   });
 
   it("rejects occupancy outside 0-100", () => {
