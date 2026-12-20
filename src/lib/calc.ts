@@ -174,6 +174,30 @@ export function incomeProjection(input: ProjectionInput): ProjectionResult {
   };
 }
 
+export interface TargetRateInput {
+  /** What should be left each month after the host fee and the costs. */
+  monthlyGoal: number;
+  monthlyCosts: number;
+  occupancyPct: number;
+  hostFeePct: number;
+}
+
+/** Nightly rate that reaches a monthly goal, or null when no rate can. */
+export function targetRate(input: TargetRateInput): number | null {
+  assertNonNegative("monthlyGoal", input.monthlyGoal);
+  assertNonNegative("monthlyCosts", input.monthlyCosts);
+  assertNonNegative("hostFeePct", input.hostFeePct);
+  if (input.hostFeePct > 100) {
+    throw new RangeError("hostFeePct cannot exceed 100");
+  }
+  if (!(input.occupancyPct >= 0 && input.occupancyPct <= 100)) {
+    throw new RangeError("occupancyPct must be between 0 and 100");
+  }
+  const keptPerDollar = (input.occupancyPct / 100) * 30 * (1 - input.hostFeePct / 100);
+  if (keptPerDollar === 0) return null;
+  return round2((input.monthlyGoal + input.monthlyCosts) / keptPerDollar);
+}
+
 /** Format a number as whole-dollar USD. */
 export function formatUsd(n: number): string {
   if (!Number.isFinite(n)) return "—";

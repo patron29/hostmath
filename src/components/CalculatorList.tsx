@@ -21,6 +21,11 @@ const CALCS = [
     title: "Income Projection",
     body: "Monthly and annual net at any rate and occupancy, costs included.",
   },
+  {
+    href: "/calculators/target-nightly-rate",
+    title: "Target Nightly Rate",
+    body: "The rate that gets you to your monthly goal.",
+  },
 ];
 
 /** Links to the calculators, without the one that is already open. */

@@ -7,6 +7,7 @@ const CALC_SLUGS = [
   "break-even-occupancy",
   "cleaning-fee-margin",
   "rental-income-projection",
+  "target-nightly-rate",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
