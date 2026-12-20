@@ -6,6 +6,7 @@ import {
   BreakEvenCalculator,
   CleaningCalculator,
   ProjectionCalculator,
+  TargetRateCalculator,
 } from "@/components/Calculators";
 import { CalculatorList } from "@/components/CalculatorList";
 import { SubscribeForm } from "@/components/SubscribeForm";
@@ -71,6 +72,19 @@ const CALCS: Record<string, CalcDef> = {
       "Net subtracts monthly costs; annual is simply twelve honest months.",
     ],
     Component: ProjectionCalculator,
+  },
+  "target-nightly-rate": {
+    title: "Target Nightly Rate Calculator",
+    description:
+      "Find the nightly rate your short-term rental needs to reach a monthly income goal, after the host fee and your costs.",
+    intro:
+      "Start from what you want to keep each month and work back to the rate. Then compare that rate with what similar listings near you charge.",
+    how: [
+      "Add your monthly goal and your monthly costs: that is what the bookings have to bring in.",
+      "Booked nights come from occupancy applied to a 30-night month.",
+      "Divide by those nights, after the host fee, and round up to a whole dollar. Cleaning fees are left out.",
+    ],
+    Component: TargetRateCalculator,
   },
 };
 

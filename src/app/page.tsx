@@ -32,7 +32,7 @@ export default function HomePage() {
       </section>
 
       <section className="wrap py-14 md:py-20">
-        <h2 className="mb-6 text-4xl">The four numbers every host needs</h2>
+        <h2 className="mb-6 text-4xl">The five numbers every host needs</h2>
         <CalculatorList />
       </section>
 

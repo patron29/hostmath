@@ -3,6 +3,7 @@ import {
   breakEvenOccupancy,
   cleaningMargin,
   incomeProjection,
+  targetRate,
   formatUsd,
 } from "./calc";
 
@@ -204,5 +205,31 @@ describe("formatUsd", () => {
   it("formats whole dollars", () => {
     expect(formatUsd(1234.56)).toBe("$1,235");
     expect(formatUsd(Infinity)).toBe("—");
+  });
+});
+
+describe("targetRate", () => {
+  const input = { monthlyGoal: 1500, monthlyCosts: 2100, occupancyPct: 60, hostFeePct: 3 };
+
+  it("covers the goal and the costs after the host fee", () => {
+    // 3600 / (18 nights x 0.97)
+    expect(targetRate(input)).toBe(206.19);
+  });
+
+  it("is the reverse of the income projection", () => {
+    const nightlyRate = targetRate(input)!;
+    const { monthlyNet } = incomeProjection({ nightlyRate, occupancyPct: 60, hostFeePct: 3, monthlyCosts: 2100 });
+    expect(Math.abs(monthlyNet - 1500)).toBeLessThan(0.2);
+  });
+
+  it("has no answer without booked nights or when the fee takes everything", () => {
+    expect(targetRate({ ...input, occupancyPct: 0 })).toBeNull();
+    expect(targetRate({ ...input, hostFeePct: 100 })).toBeNull();
+  });
+
+  it("rejects impossible numbers", () => {
+    expect(() => targetRate({ ...input, occupancyPct: 101 })).toThrow(RangeError);
+    expect(() => targetRate({ ...input, hostFeePct: 101 })).toThrow(RangeError);
+    expect(() => targetRate({ ...input, monthlyGoal: -1 })).toThrow(RangeError);
   });
 });

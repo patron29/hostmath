@@ -6,12 +6,13 @@ Live at https://hostmath-seven.vercel.app, deployed on Vercel.
 
 ## What it is
 
-Hosts guess their rates. HostMath replaces the guess with four numbers:
+Hosts guess their rates. HostMath replaces the guess with five numbers:
 
 - **Airbnb Payout Calculator** — real payout after the platform host fee, cleaning included.
 - **Break-Even Occupancy Calculator** — the occupancy floor where a listing stops losing money.
 - **Cleaning Fee Margin Calculator** — whether the cleaning fee makes or loses money per turnover.
 - **Income Projection Calculator** — monthly and annual net after fees and costs.
+- **Target Nightly Rate Calculator** — the rate that reaches a monthly goal after fees and costs.
 
 Free calculators earn search traffic. The **Host Profit Toolkit ($29, one-time)**
 monetizes it: pricing calendar, expense tracker, cleaning-margin tracker,

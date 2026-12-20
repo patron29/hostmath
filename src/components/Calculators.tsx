@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import { Month, MonthKey } from "@/components/Month";
 import {
@@ -8,14 +8,14 @@ import {
   breakEvenOccupancy,
   cleaningMargin,
   incomeProjection,
+  targetRate,
   formatUsd,
 } from "@/lib/calc";
+import { useNumbers } from "@/components/use-numbers";
 
 export function PayoutCalculator() {
-  const [rate, setRate] = useState(129);
-  const [nights, setNights] = useState(3);
-  const [cleaning, setCleaning] = useState(85);
-  const [fee, setFee] = useState(3);
+  const { values, set, share } = useNumbers({ rate: 129, nights: 3, cleaning: 85, fee: 3 });
+  const { rate, nights, cleaning, fee } = values;
   const r = useMemo(() => {
     try {
       return hostPayout({ nightlyRate: rate || 0, nights: Math.max(1, Math.trunc(nights) || 1), cleaningFee: cleaning || 0, hostFeePct: fee || 0 });
@@ -25,12 +25,13 @@ export function PayoutCalculator() {
   }, [rate, nights, cleaning, fee]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
-          <Field label="Nights" value={nights} onChange={setNights} />
-          <Field label="Cleaning fee" prefix="$" value={cleaning} onChange={setCleaning} />
-          <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
+          <Field label="Nightly rate" prefix="$" value={rate} onChange={set("rate")} />
+          <Field label="Nights" value={nights} onChange={set("nights")} />
+          <Field label="Cleaning fee" prefix="$" value={cleaning} onChange={set("cleaning")} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={set("fee")} step={0.5} />
         </>
       }
     >
@@ -54,11 +55,8 @@ export function PayoutCalculator() {
 }
 
 export function BreakEvenCalculator() {
-  const [costs, setCosts] = useState(2100);
-  const [rate, setRate] = useState(129);
-  const [fee, setFee] = useState(3);
-  const [margin, setMargin] = useState(25);
-  const [stay, setStay] = useState(3);
+  const { values, set, share } = useNumbers({ costs: 2100, rate: 129, fee: 3, margin: 25, stay: 3 });
+  const { costs, rate, fee, margin, stay } = values;
   const r = useMemo(() => {
     try {
       return breakEvenOccupancy({ monthlyCosts: costs || 0, nightlyRate: rate || 0, hostFeePct: fee || 0, cleaningMarginPerStay: margin || 0, avgStayNights: Math.max(1, Math.trunc(stay) || 1) });
@@ -68,13 +66,14 @@ export function BreakEvenCalculator() {
   }, [costs, rate, fee, margin, stay]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
-          <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
-          <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
-          <Field label="Cleaning margin per stay" prefix="$" value={margin} onChange={setMargin} />
-          <Field label="Average stay, nights" value={stay} onChange={setStay} />
+          <Field label="Monthly costs" prefix="$" value={costs} onChange={set("costs")} />
+          <Field label="Nightly rate" prefix="$" value={rate} onChange={set("rate")} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={set("fee")} step={0.5} />
+          <Field label="Cleaning margin per stay" prefix="$" value={margin} onChange={set("margin")} />
+          <Field label="Average stay, nights" value={stay} onChange={set("stay")} />
         </>
       }
     >
@@ -101,9 +100,8 @@ export function BreakEvenCalculator() {
 }
 
 export function CleaningCalculator() {
-  const [feeCharged, setFeeCharged] = useState(120);
-  const [cost, setCost] = useState(85);
-  const [turns, setTurns] = useState(8);
+  const { values, set, share } = useNumbers({ feeCharged: 120, cost: 85, turns: 8 });
+  const { feeCharged, cost, turns } = values;
   const r = useMemo(() => {
     try {
       return cleaningMargin({ feeCharged: feeCharged || 0, cleanerCost: cost || 0, turnoversPerMonth: turns || 0 });
@@ -113,11 +111,12 @@ export function CleaningCalculator() {
   }, [feeCharged, cost, turns]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Cleaning fee charged" prefix="$" value={feeCharged} onChange={setFeeCharged} />
-          <Field label="Cleaner cost" prefix="$" value={cost} onChange={setCost} />
-          <Field label="Turnovers per month" value={turns} onChange={setTurns} />
+          <Field label="Cleaning fee charged" prefix="$" value={feeCharged} onChange={set("feeCharged")} />
+          <Field label="Cleaner cost" prefix="$" value={cost} onChange={set("cost")} />
+          <Field label="Turnovers per month" value={turns} onChange={set("turns")} />
         </>
       }
     >
@@ -148,10 +147,8 @@ export function CleaningCalculator() {
 }
 
 export function ProjectionCalculator() {
-  const [rate, setRate] = useState(139);
-  const [occ, setOcc] = useState(60);
-  const [fee, setFee] = useState(3);
-  const [costs, setCosts] = useState(1900);
+  const { values, set, share } = useNumbers({ rate: 139, occ: 60, fee: 3, costs: 1900 });
+  const { rate, occ, fee, costs } = values;
   const r = useMemo(() => {
     try {
       return incomeProjection({ nightlyRate: rate || 0, occupancyPct: Math.min(100, Math.max(0, occ || 0)), hostFeePct: fee || 0, monthlyCosts: costs || 0 });
@@ -161,12 +158,13 @@ export function ProjectionCalculator() {
   }, [rate, occ, fee, costs]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
-          <Field label="Occupancy" suffix="%" value={occ} onChange={setOcc} />
-          <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
-          <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
+          <Field label="Nightly rate" prefix="$" value={rate} onChange={set("rate")} />
+          <Field label="Occupancy" suffix="%" value={occ} onChange={set("occ")} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={set("fee")} step={0.5} />
+          <Field label="Monthly costs" prefix="$" value={costs} onChange={set("costs")} />
         </>
       }
     >
@@ -183,6 +181,52 @@ export function ProjectionCalculator() {
         </>
       ) : (
         <Note>Enter valid numbers to see the projection.</Note>
+      )}
+    </CalculatorLayout>
+  );
+}
+
+const OTHER_OCCUPANCIES = [40, 50, 60, 70, 80];
+
+export function TargetRateCalculator() {
+  const { values, set, share } = useNumbers({ goal: 1500, costs: 2100, occ: 60, fee: 3 });
+  const { goal, costs, occ, fee } = values;
+  const rateAt = useMemo(() => {
+    return (occupancyPct: number) => {
+      try {
+        return targetRate({ monthlyGoal: goal || 0, monthlyCosts: costs || 0, occupancyPct, hostFeePct: fee || 0 });
+      } catch {
+        return null;
+      }
+    };
+  }, [goal, costs, fee]);
+  const occupancy = Math.min(100, Math.max(0, occ || 0));
+  const rate = rateAt(occupancy);
+  return (
+    <CalculatorLayout
+      share={share}
+      fields={
+        <>
+          <Field label="Goal per month, after costs" prefix="$" value={goal} onChange={set("goal")} step={50} />
+          <Field label="Monthly costs" prefix="$" value={costs} onChange={set("costs")} step={50} />
+          <Field label="Occupancy" suffix="%" value={occ} onChange={set("occ")} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={set("fee")} step={0.5} />
+        </>
+      }
+    >
+      {rate !== null ? (
+        <>
+          {/* Rounded up: a dollar less would miss the goal. */}
+          <Answer label="Nightly rate you need" value={formatUsd(Math.ceil(rate))} />
+          <Month earning={Math.round(occupancy * 0.3)} />
+          <MonthKey tone="earning">{Math.round(occupancy * 3) / 10} booked nights per month</MonthKey>
+          <h2 className="mt-5 mb-2 text-xl">The same goal at other occupancies</h2>
+          {OTHER_OCCUPANCIES.filter((pct) => pct !== occupancy).map((pct) => (
+            <Row key={pct} label={`${pct}% booked`} value={formatUsd(Math.ceil(rateAt(pct) ?? 0))} />
+          ))}
+        </>
+      ) : (
+        <Note>No rate can reach this goal. Check the occupancy and the host fee.</Note>
       )}
     </CalculatorLayout>
   );
