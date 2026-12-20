@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
+import { Month, MonthKey } from "@/components/Month";
 import {
   hostPayout,
   breakEvenOccupancy,
@@ -8,56 +10,6 @@ import {
   incomeProjection,
   formatUsd,
 } from "@/lib/calc";
-
-function Field({
-  label,
-  value,
-  onChange,
-  prefix,
-  suffix,
-  step = 1,
-}: {
-  label: string;
-  value: number;
-  onChange: (n: number) => void;
-  prefix?: string;
-  suffix?: string;
-  step?: number;
-}) {
-  // Next keeps recently visited pages in the DOM, so label-based ids would repeat.
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-        {label}
-      </label>
-      <div className="mt-1 flex items-center border border-slate-300 bg-white px-3 focus-within:border-slate-900">
-        {prefix && <span className="pr-1 text-slate-400">{prefix}</span>}
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          step={step}
-          value={Number.isFinite(value) ? value : ""}
-          onChange={(e) => onChange(e.target.valueAsNumber)}
-          className="w-full py-2.5 text-base font-medium outline-none"
-        />
-        {suffix && <span className="pl-1 text-slate-400">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
-
-function ResultRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between border-b border-slate-100 py-2 last:border-0">
-      <span className="text-sm text-slate-500">{label}</span>
-      <span className={strong ? "font-display text-2xl font-semibold text-slate-950" : "text-base font-semibold"}>
-        {value}
-      </span>
-    </div>
-  );
-}
 
 export function PayoutCalculator() {
   const [rate, setRate] = useState(129);
@@ -72,26 +24,32 @@ export function PayoutCalculator() {
     }
   }, [rate, nights, cleaning, fee]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
-        <Field label="Nights" value={nights} onChange={setNights} />
-        <Field label="Cleaning fee" prefix="$" value={cleaning} onChange={setCleaning} />
-        <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <ResultRow label="You receive" value={formatUsd(r.payout)} strong />
-            <ResultRow label="Per night" value={formatUsd(r.perNight)} />
-            <ResultRow label="Stay total (rate + cleaning)" value={formatUsd(r.gross)} />
-            <ResultRow label="Platform host fee" value={`−${formatUsd(r.hostFee)}`} />
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to see your payout.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
+          <Field label="Nights" value={nights} onChange={setNights} />
+          <Field label="Cleaning fee" prefix="$" value={cleaning} onChange={setCleaning} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="You receive" value={formatUsd(r.payout)} />
+          <Parts
+            parts={[
+              { label: "Yours", amount: r.payout, tone: "one" },
+              { label: "Platform host fee", amount: r.hostFee, tone: "two" },
+            ]}
+          />
+          <Row label="Guest pays, rate and cleaning" value={formatUsd(r.gross)} />
+          <Row label="You receive per night" value={formatUsd(r.perNight)} />
+        </>
+      ) : (
+        <Note>Enter valid numbers to see your payout.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -109,29 +67,36 @@ export function BreakEvenCalculator() {
     }
   }, [costs, rate, fee, margin, stay]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
-        <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
-        <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
-        <Field label="Cleaning margin / stay" prefix="$" value={margin} onChange={setMargin} />
-        <Field label="Avg stay (nights)" value={stay} onChange={setStay} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r && r.reachable ? (
-          <>
-            <ResultRow label="Break-even occupancy" value={`${r.occupancyPct}%`} strong />
-            <ResultRow label="Nights needed / month" value={String(r.nightsNeeded)} />
-            <ResultRow label="Stays needed / month" value={String(r.staysNeeded)} />
-            <ResultRow label="Contribution / night" value={formatUsd(r.contributionPerNight)} />
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">
-            At these numbers you cannot cover costs within a 30-night month. Raise the rate, lengthen stays, or cut fixed costs.
-          </p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
+          <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
+          <Field label="Cleaning margin per stay" prefix="$" value={margin} onChange={setMargin} />
+          <Field label="Average stay, nights" value={stay} onChange={setStay} />
+        </>
+      }
+    >
+      {r && r.reachable ? (
+        <>
+          <Answer label="Break-even occupancy" value={`${r.occupancyPct}%`} />
+          <Month paying={r.nightsNeeded} earning={30 - r.nightsNeeded} />
+          <MonthKey tone="paying">{r.nightsNeeded} nights pay your monthly costs</MonthKey>
+          <MonthKey tone="earning">{30 - r.nightsNeeded} nights left that can earn you money</MonthKey>
+          <div className="mt-4">
+            <Row label="Stays needed per month" value={String(r.staysNeeded)} />
+            <Row label="Each night brings in" value={formatUsd(r.contributionPerNight)} />
+          </div>
+        </>
+      ) : (
+        <Note>
+          {r
+            ? "At these numbers you cannot cover costs within a 30-night month. Raise the rate, lengthen stays, or cut fixed costs."
+            : "Enter valid numbers to see your break-even point."}
+        </Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -147,28 +112,38 @@ export function CleaningCalculator() {
     }
   }, [feeCharged, cost, turns]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Cleaning fee charged" prefix="$" value={feeCharged} onChange={setFeeCharged} />
-        <Field label="Cleaner cost" prefix="$" value={cost} onChange={setCost} />
-        <Field label="Turnovers / month" value={turns} onChange={setTurns} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <ResultRow label="Margin / year" value={formatUsd(r.annualMargin)} strong />
-            <ResultRow label="Margin / turnover" value={formatUsd(r.marginPerTurnover)} />
-            <ResultRow label="Margin / month" value={formatUsd(r.monthlyMargin)} />
-            <ResultRow label="Markup on cleaner cost" value={r.markupPct === null ? "—" : `${r.markupPct}%`} />
-            {r.marginPerTurnover < 0 && (
-              <p className="pt-2 text-sm font-medium text-red-700">You lose money on every turnover. Raise the fee or renegotiate the clean.</p>
-            )}
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to see the margin.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Cleaning fee charged" prefix="$" value={feeCharged} onChange={setFeeCharged} />
+          <Field label="Cleaner cost" prefix="$" value={cost} onChange={setCost} />
+          <Field label="Turnovers per month" value={turns} onChange={setTurns} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="Cleaning margin per year" value={formatUsd(r.annualMargin)} />
+          {r.marginPerTurnover < 0 ? (
+            <Note>You lose money on every turnover. Raise the fee or renegotiate the clean.</Note>
+          ) : (
+            <Parts
+              parts={[
+                { label: "You keep per turnover", amount: r.marginPerTurnover, tone: "one" },
+                { label: "Goes to the cleaner", amount: cost || 0, tone: "two" },
+              ]}
+            />
+          )}
+          <div className="mt-4">
+            {r.marginPerTurnover < 0 && <Row label="Margin per turnover" value={formatUsd(r.marginPerTurnover)} />}
+            <Row label="Margin per month" value={formatUsd(r.monthlyMargin)} />
+            <Row label="Markup on cleaner cost" value={r.markupPct === null ? "—" : `${r.markupPct}%`} />
+          </div>
+        </>
+      ) : (
+        <Note>Enter valid numbers to see the margin.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -185,25 +160,30 @@ export function ProjectionCalculator() {
     }
   }, [rate, occ, fee, costs]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
-        <Field label="Occupancy" suffix="%" value={occ} onChange={setOcc} />
-        <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
-        <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <ResultRow label="Net / year" value={formatUsd(r.annualNet)} strong />
-            <ResultRow label="Net / month" value={formatUsd(r.monthlyNet)} />
-            <ResultRow label="Gross / month (after fees)" value={formatUsd(r.monthlyGross)} />
-            <ResultRow label="Booked nights / month" value={String(r.bookedNightsPerMonth)} />
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to see the projection.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
+          <Field label="Occupancy" suffix="%" value={occ} onChange={setOcc} />
+          <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
+          <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="Net per year" value={formatUsd(r.annualNet)} />
+          <Month earning={Math.round(r.bookedNightsPerMonth)} />
+          <MonthKey tone="earning">{r.bookedNightsPerMonth} booked nights per month</MonthKey>
+          <div className="mt-4">
+            <Row label="Per month after fees" value={formatUsd(r.monthlyGross)} />
+            <Row label="Per month after fees and costs" value={formatUsd(r.monthlyNet)} />
+          </div>
+          {r.monthlyNet < 0 && <Note>At this rate and occupancy the costs are higher than what comes in.</Note>}
+        </>
+      ) : (
+        <Note>Enter valid numbers to see the projection.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
