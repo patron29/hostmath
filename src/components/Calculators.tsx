@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   hostPayout,
   breakEvenOccupancy,
@@ -24,7 +24,8 @@ function Field({
   suffix?: string;
   step?: number;
 }) {
-  const id = label.replace(/\s+/g, "-").toLowerCase();
+  // Next keeps recently visited pages in the DOM, so label-based ids would repeat.
+  const id = useId();
   return (
     <div>
       <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -83,7 +84,7 @@ export function PayoutCalculator() {
           <>
             <ResultRow label="You receive" value={formatUsd(r.payout)} strong />
             <ResultRow label="Per night" value={formatUsd(r.perNight)} />
-            <ResultRow label="Guest pays (before taxes)" value={formatUsd(r.gross)} />
+            <ResultRow label="Stay total (rate + cleaning)" value={formatUsd(r.gross)} />
             <ResultRow label="Platform host fee" value={`−${formatUsd(r.hostFee)}`} />
           </>
         ) : (
@@ -97,20 +98,22 @@ export function PayoutCalculator() {
 export function BreakEvenCalculator() {
   const [costs, setCosts] = useState(2100);
   const [rate, setRate] = useState(129);
+  const [fee, setFee] = useState(3);
   const [margin, setMargin] = useState(25);
   const [stay, setStay] = useState(3);
   const r = useMemo(() => {
     try {
-      return breakEvenOccupancy({ monthlyCosts: costs || 0, nightlyRate: rate || 0, cleaningMarginPerStay: margin || 0, avgStayNights: Math.max(1, Math.trunc(stay) || 1) });
+      return breakEvenOccupancy({ monthlyCosts: costs || 0, nightlyRate: rate || 0, hostFeePct: fee || 0, cleaningMarginPerStay: margin || 0, avgStayNights: Math.max(1, Math.trunc(stay) || 1) });
     } catch {
       return null;
     }
-  }, [costs, rate, margin, stay]);
+  }, [costs, rate, fee, margin, stay]);
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="grid grid-cols-2 gap-4">
         <Field label="Monthly costs" prefix="$" value={costs} onChange={setCosts} />
         <Field label="Nightly rate" prefix="$" value={rate} onChange={setRate} />
+        <Field label="Host fee" suffix="%" value={fee} onChange={setFee} step={0.5} />
         <Field label="Cleaning margin / stay" prefix="$" value={margin} onChange={setMargin} />
         <Field label="Avg stay (nights)" value={stay} onChange={setStay} />
       </div>

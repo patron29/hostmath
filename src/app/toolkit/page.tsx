@@ -1,11 +1,15 @@
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
+import { toolkitSales } from "@/lib/toolkit";
 
-export const metadata = {
-  title: "Host Profit Toolkit",
-  description:
-    "The spreadsheets and templates behind a profitable short-term rental: pricing calendar, expense tracker, cleaning-margin tracker, welcome book, and guest messages. One payment, $29.",
-};
+export function generateMetadata() {
+  return {
+    title: "Host Profit Toolkit",
+    description:
+      `The spreadsheets and templates behind a profitable short-term rental: pricing calendar, expense tracker, cleaning-margin tracker, welcome book, and guest messages. ${toolkitSales() ? "One payment, $29." : "Not on sale yet."}`,
+  };
+}
 
 const INCLUDED = [
   {
@@ -31,6 +35,7 @@ const INCLUDED = [
 ];
 
 export default function ToolkitPage() {
+  const onSale = toolkitSales() !== null;
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
       <h1 className="font-display max-w-3xl text-4xl font-semibold">
@@ -45,7 +50,7 @@ export default function ToolkitPage() {
       <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
         {INCLUDED.map((item, i) => (
           <div key={item.title} className="flex items-baseline gap-6 py-5">
-            <span className="font-display text-lg text-amber-600">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-display text-lg text-amber-700">{String(i + 1).padStart(2, "0")}</span>
             <div>
               <h2 className="text-lg font-semibold">{item.title}</h2>
               <p className="text-slate-600">{item.body}</p>
@@ -55,20 +60,36 @@ export default function ToolkitPage() {
       </div>
 
       <div className="mt-10 bg-slate-900 p-8 text-white">
-        <p className="font-display text-3xl font-semibold">$29, once.</p>
-        <p className="mt-2 max-w-xl text-slate-300">
-          No subscription. Download the pack, keep it forever, get every future
-          update free. Delivered by email right after checkout.
-        </p>
-        <div className="mt-6">
-          <CheckoutButton />
-        </div>
-        <p className="mt-4 text-sm text-slate-400">
-          Checkout opens at launch. Join the list and you will get it first:
-        </p>
-        <div className="mt-3">
-          <SubscribeForm source="toolkit" />
-        </div>
+        {onSale ? (
+          <>
+            <p className="font-display text-3xl font-semibold">$29, once.</p>
+            <p className="mt-2 max-w-xl text-slate-300">
+              No subscription. Download the pack and keep it forever. The
+              download link is shown and emailed to you after checkout.
+            </p>
+            <div className="mt-6">
+              <CheckoutButton />
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="font-display text-3xl font-semibold">Not on sale yet.</p>
+            <p className="mt-2 max-w-xl text-slate-300">
+              The list above is what the pack is planned to contain. Nothing can
+              be bought today.
+            </p>
+            {signupsOpen() && (
+              <>
+                <p className="mt-6 text-sm text-slate-300">
+                  Join the list to hear when it opens:
+                </p>
+                <div className="mt-3">
+                  <SubscribeForm source="toolkit" />
+                </div>
+              </>
+            )}
+          </>
+        )}
       </div>
     </div>
   );

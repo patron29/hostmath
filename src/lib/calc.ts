@@ -56,6 +56,8 @@ export interface BreakEvenInput {
   /** All fixed monthly costs: rent/mortgage, utilities, insurance, supplies. */
   monthlyCosts: number;
   nightlyRate: number;
+  /** Host service fee as a percentage, taken off the nightly revenue. */
+  hostFeePct: number;
   /** Net cleaning margin kept per stay (fee charged minus cleaner cost). */
   cleaningMarginPerStay: number;
   avgStayNights: number;
@@ -73,11 +75,16 @@ export interface BreakEvenResult {
 export function breakEvenOccupancy(input: BreakEvenInput): BreakEvenResult {
   assertNonNegative("monthlyCosts", input.monthlyCosts);
   assertNonNegative("nightlyRate", input.nightlyRate);
+  assertNonNegative("hostFeePct", input.hostFeePct);
+  if (input.hostFeePct > 100) {
+    throw new RangeError("hostFeePct cannot exceed 100");
+  }
   if (!Number.isInteger(input.avgStayNights) || input.avgStayNights < 1) {
     throw new RangeError("avgStayNights must be a positive integer");
   }
   const perStay =
-    input.nightlyRate * input.avgStayNights + input.cleaningMarginPerStay;
+    (input.nightlyRate * input.avgStayNights * (100 - input.hostFeePct)) / 100 +
+    input.cleaningMarginPerStay;
   if (perStay <= 0) {
     return {
       contributionPerNight: 0,
@@ -149,6 +156,9 @@ export function incomeProjection(input: ProjectionInput): ProjectionResult {
   assertNonNegative("nightlyRate", input.nightlyRate);
   assertNonNegative("monthlyCosts", input.monthlyCosts);
   assertNonNegative("hostFeePct", input.hostFeePct);
+  if (input.hostFeePct > 100) {
+    throw new RangeError("hostFeePct cannot exceed 100");
+  }
   if (input.occupancyPct < 0 || input.occupancyPct > 100) {
     throw new RangeError("occupancyPct must be between 0 and 100");
   }

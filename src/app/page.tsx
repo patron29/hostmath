@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PayoutCalculator } from "@/components/Calculators";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
+import { toolkitSales } from "@/lib/toolkit";
 import { markets } from "@/lib/markets";
 
 export const metadata = {
@@ -33,6 +35,7 @@ const CALCS = [
 ];
 
 export default function HomePage() {
+  const onSale = toolkitSales() !== null;
   return (
     <div>
       <section className="border-b border-slate-200 bg-slate-900 text-white">
@@ -44,9 +47,11 @@ export default function HomePage() {
             Most hosts set rates by gut feel. HostMath runs the real numbers —
             payout after fees, break-even occupancy, cleaning margin — in seconds.
           </p>
-          <div className="mt-8">
-            <SubscribeForm source="hero" />
-          </div>
+          {signupsOpen() && (
+            <div className="mt-8">
+              <SubscribeForm source="hero" />
+            </div>
+          )}
         </div>
       </section>
 
@@ -75,7 +80,7 @@ export default function HomePage() {
                 href={c.href}
                 className="group flex items-baseline gap-6 py-5"
               >
-                <span className="font-display text-lg text-amber-600">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-lg text-amber-700">{String(i + 1).padStart(2, "0")}</span>
                 <span className="flex-1">
                   <span className="block text-lg font-semibold group-hover:underline">{c.title}</span>
                   <span className="block text-slate-600">{c.body}</span>
@@ -115,17 +120,18 @@ export default function HomePage() {
       <section className="bg-slate-900 text-white">
         <div className="mx-auto max-w-6xl px-5 py-14">
           <h2 className="font-display max-w-2xl text-3xl font-semibold">
-            The Host Profit Toolkit: every spreadsheet we use, in one pack.
+            The Host Profit Toolkit: the working files behind the numbers.
           </h2>
           <p className="mt-3 max-w-2xl text-slate-300">
             Pricing calendar, expense tracker, cleaning-margin tracker, welcome-book
-            template, and guest-message scripts. One payment, yours forever.
+            template, and guest-message scripts.{" "}
+            {onSale ? "One payment, yours forever." : "Not on sale yet."}
           </p>
           <Link
             href="/toolkit"
-            className="mt-6 inline-block bg-amber-600 px-6 py-3 font-semibold text-white hover:bg-amber-500"
+            className="mt-6 inline-block bg-amber-700 px-6 py-3 font-semibold text-white hover:bg-amber-600"
           >
-            See the Toolkit — $29
+            {onSale ? "See the Toolkit — $29" : "Preview the Toolkit"}
           </Link>
         </div>
       </section>

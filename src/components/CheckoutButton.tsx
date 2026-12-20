@@ -14,7 +14,7 @@ export function CheckoutButton({ label = "Get the Host Profit Toolkit — $29" }
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.url) {
         throw new Error(
-          data?.error ?? "Checkout is not available yet. Join the list below and we will email you at launch."
+          data?.error ?? "Checkout is not available right now. You have not been charged."
         );
       }
       window.location.href = data.url;
@@ -30,12 +30,12 @@ export function CheckoutButton({ label = "Get the Host Profit Toolkit — $29" }
         type="button"
         onClick={buy}
         disabled={state === "working"}
-        className="bg-amber-600 px-6 py-3.5 text-base font-semibold text-white hover:bg-amber-500 disabled:opacity-50"
+        className="bg-amber-700 px-6 py-3.5 text-base font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
       >
         {state === "working" ? "Opening checkout…" : label}
       </button>
       {message && (
-        <p role="alert" className="pt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 inline-block bg-white px-2 py-1 text-sm text-red-700">
           {message}
         </p>
       )}

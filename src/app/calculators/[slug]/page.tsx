@@ -8,6 +8,7 @@ import {
   ProjectionCalculator,
 } from "@/components/Calculators";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
 
 interface CalcDef {
   title: string;
@@ -38,7 +39,7 @@ const CALCS: Record<string, CalcDef> = {
     intro:
       "Break-even occupancy is the floor under every pricing decision. If your market cannot deliver it, the listing loses money no matter how good the photos are.",
     how: [
-      "Each stay contributes its nightly revenue plus any cleaning margin you keep.",
+      "Each stay contributes its nightly revenue after the host fee, plus any cleaning margin you keep.",
       "Divide monthly fixed costs by that per-stay contribution and round up to whole stays.",
       "Convert stays to nights and compare against a 30-night month.",
     ],
@@ -114,13 +115,15 @@ export default async function CalculatorPage({
           ))}
         </ol>
       </section>
-      <section className="mt-12 border-t border-slate-200 pt-8">
-        <h2 className="font-display text-2xl font-semibold">Get one host-money tip a week</h2>
-        <p className="mt-2 text-slate-600">Free. No spam. Unsubscribe anytime.</p>
-        <div className="mt-4">
-          <SubscribeForm source={`calc-${slug}`} />
-        </div>
-      </section>
+      {signupsOpen() && (
+        <section className="mt-12 border-t border-slate-200 pt-8">
+          <h2 className="font-display text-2xl font-semibold">Get one host-money tip a week</h2>
+          <p className="mt-2 text-slate-600">Free. No spam. Unsubscribe anytime.</p>
+          <div className="mt-4">
+            <SubscribeForm source={`calc-${slug}`} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

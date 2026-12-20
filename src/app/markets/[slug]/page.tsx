@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getMarket, markets } from "@/lib/markets";
 import { incomeProjection, breakEvenOccupancy, formatUsd } from "@/lib/calc";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
 
 export function generateStaticParams() {
   return markets.map((m) => ({ slug: m.slug }));
@@ -41,6 +42,7 @@ export default async function MarketPage({
   const breakEven = breakEvenOccupancy({
     monthlyCosts: 2000,
     nightlyRate: m.typicalNightlyRate,
+    hostFeePct: 3,
     cleaningMarginPerStay: 25,
     avgStayNights: m.avgStayNights,
   });
@@ -54,7 +56,7 @@ export default async function MarketPage({
         Hosting in {m.city}, {m.state}
       </h1>
       <p className="mt-3 max-w-3xl text-lg text-slate-600">{m.note}</p>
-      <p className="mt-2 text-sm text-slate-400">
+      <p className="mt-2 text-sm text-slate-600">
         Figures are editorial estimates for illustration, not a live market feed.
       </p>
 
@@ -76,7 +78,7 @@ export default async function MarketPage({
       <section className="mt-12 max-w-3xl">
         <h2 className="font-display text-2xl font-semibold">The break-even line in {m.city}</h2>
         <p className="mt-3 text-slate-700">
-          At the typical rate, a listing carrying $2,000 in monthly costs needs
+          At the typical rate, after a 3% host fee, a listing carrying $2,000 in monthly costs needs
           about <strong>{breakEven.occupancyPct}% occupancy</strong> (
           {breakEven.staysNeeded} stays of {m.avgStayNights} nights) before it
           earns its first dollar. Price or costs above that line and the
@@ -95,12 +97,14 @@ export default async function MarketPage({
         </p>
       </section>
 
-      <section className="mt-12 border-t border-slate-200 pt-8">
-        <h2 className="font-display text-2xl font-semibold">One host-money tip a week</h2>
-        <div className="mt-4">
-          <SubscribeForm source={`market-${m.slug}`} />
-        </div>
-      </section>
+      {signupsOpen() && (
+        <section className="mt-12 border-t border-slate-200 pt-8">
+          <h2 className="font-display text-2xl font-semibold">One host-money tip a week</h2>
+          <div className="mt-4">
+            <SubscribeForm source={`market-${m.slug}`} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }
