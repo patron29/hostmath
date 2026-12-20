@@ -2,7 +2,7 @@
 
 Free short-term-rental profit calculators plus the paid **Host Profit Toolkit**.
 
-Live status: not yet deployed. Deploy target: Vercel (push to `main` once the GitHub repo exists).
+Live at https://hostmath-seven.vercel.app, deployed on Vercel.
 
 ## What it is
 
@@ -79,7 +79,7 @@ npm run lint
 NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build
 ```
 
-## Agent skills
+## Contributing
 
-This project uses the universal agent-skills scaffold: start at
-[`SKILLS.md`](SKILLS.md), rules and agents under [`.skills/`](.skills/).
+See [CONTRIBUTING.md](CONTRIBUTING.md). AI coding assistants start at
+[`SKILLS.md`](SKILLS.md); their rules are in [`.skills/`](.skills/README.md).
