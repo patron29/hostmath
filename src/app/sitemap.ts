@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/calculators`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/toolkit`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/markets`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
   ];
   for (const slug of CALC_SLUGS) {
     pages.push({ url: `${base}/calculators/${slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.8 });
