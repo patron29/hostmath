@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "/calculators", label: "Calculators" },
-  { href: "/markets/morrisville-nc", label: "Markets" },
+  { href: "/markets", label: "Markets" },
   { href: "/toolkit", label: "Toolkit" },
 ];
 

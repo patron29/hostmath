@@ -2,6 +2,8 @@
 // editorial estimates for illustration, labeled as such on every page;
 // they are not a live data feed.
 
+import { incomeProjection, breakEvenOccupancy } from "./calc";
+
 export interface Market {
   slug: string;
   city: string;
@@ -53,4 +55,38 @@ export const markets: Market[] = [
 
 export function getMarket(slug: string): Market | undefined {
   return markets.find((m) => m.slug === slug);
+}
+
+/** The assumptions every market page states: 3% host fee, $2,000 a month in costs, $25 cleaning margin a stay. */
+export const MARKET_ASSUMPTIONS = { hostFeePct: 3, monthlyCosts: 2000, cleaningMarginPerStay: 25 } as const;
+
+export interface MarketSnapshot {
+  monthlyGross: number;
+  bookedNights: number;
+  breakEvenPct: number;
+  /** Typical occupancy minus break-even, in percentage points. Negative means the typical listing loses money. */
+  cushionPts: number;
+}
+
+/** Monthly gross and the break-even line for a market's typical listing. */
+export function marketSnapshot(m: Market): MarketSnapshot {
+  const projection = incomeProjection({
+    nightlyRate: m.typicalNightlyRate,
+    occupancyPct: m.typicalOccupancyPct,
+    hostFeePct: MARKET_ASSUMPTIONS.hostFeePct,
+    monthlyCosts: 0,
+  });
+  const breakEven = breakEvenOccupancy({
+    monthlyCosts: MARKET_ASSUMPTIONS.monthlyCosts,
+    nightlyRate: m.typicalNightlyRate,
+    hostFeePct: MARKET_ASSUMPTIONS.hostFeePct,
+    cleaningMarginPerStay: MARKET_ASSUMPTIONS.cleaningMarginPerStay,
+    avgStayNights: m.avgStayNights,
+  });
+  return {
+    monthlyGross: projection.monthlyGross,
+    bookedNights: Math.round(projection.bookedNightsPerMonth),
+    breakEvenPct: breakEven.occupancyPct,
+    cushionPts: m.typicalOccupancyPct - breakEven.occupancyPct,
+  };
 }
