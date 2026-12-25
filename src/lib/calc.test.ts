@@ -262,3 +262,84 @@ describe("targetRate", () => {
     expect(() => targetRate({ ...input, monthlyGoal: -1 })).toThrow(RangeError);
   });
 });
+
+describe("edges of the formulas", () => {
+  it("rounds a payout to the cent", () => {
+    // 33.33 x 3 = 99.99, less 3% (2.9997) = 96.9903, or 32.3301 a night.
+    const r = hostPayout({ nightlyRate: 33.33, nights: 3, cleaningFee: 0, hostFeePct: 3 });
+    expect(r).toEqual({ staySubtotal: 99.99, gross: 99.99, hostFee: 3, payout: 96.99, perNight: 32.33 });
+  });
+
+  it("leaves nothing when the platform takes everything", () => {
+    expect(hostPayout({ nightlyRate: 100, nights: 1, cleaningFee: 50, hostFeePct: 100 }).payout).toBe(0);
+  });
+
+  it("can reach break-even on the last night of the month, not one night later", () => {
+    const month = { nightlyRate: 100, hostFeePct: 0, cleaningMarginPerStay: 0, avgStayNights: 1 };
+    expect(breakEvenOccupancy({ ...month, monthlyCosts: 3000 })).toMatchObject({ nightsNeeded: 30, occupancyPct: 100, reachable: true });
+    expect(breakEvenOccupancy({ ...month, monthlyCosts: 3001 })).toMatchObject({ nightsNeeded: 31, reachable: false });
+  });
+
+  it("has no break-even when a stay brings in exactly nothing, but has one from the first cent", () => {
+    const listing = { monthlyCosts: 0.2, nightlyRate: 100, hostFeePct: 0, avgStayNights: 1 };
+    expect(breakEvenOccupancy({ ...listing, cleaningMarginPerStay: -100 })).toEqual({
+      contributionPerNight: 0, nightsNeeded: Infinity, staysNeeded: Infinity, occupancyPct: Infinity, reachable: false,
+    });
+    expect(breakEvenOccupancy({ ...listing, cleaningMarginPerStay: -99.9 }).staysNeeded).toBe(2);
+  });
+
+  it("accepts a host fee of exactly 100 percent", () => {
+    // Only the cleaning margin is left: 50 a stay.
+    const r = breakEvenOccupancy({ monthlyCosts: 100, nightlyRate: 100, hostFeePct: 100, cleaningMarginPerStay: 50, avgStayNights: 1 });
+    expect(r.staysNeeded).toBe(2);
+    expect(incomeProjection({ nightlyRate: 100, occupancyPct: 50, hostFeePct: 100, monthlyCosts: 10 }).monthlyNet).toBe(-10);
+  });
+
+  it("finds the rate for a month that is fully booked", () => {
+    expect(targetRate({ monthlyGoal: 2000, monthlyCosts: 1000, occupancyPct: 100, hostFeePct: 0 })).toBe(100);
+  });
+
+  it("counts a cleaning loss against every stay", () => {
+    // 100 x 2 - 50 = 150 a stay, 75 a night. 600 / 150 = 4 stays.
+    const r = breakEvenOccupancy({ monthlyCosts: 600, nightlyRate: 100, hostFeePct: 0, cleaningMarginPerStay: -50, avgStayNights: 2 });
+    expect(r).toMatchObject({ staysNeeded: 4, nightsNeeded: 8, contributionPerNight: 75 });
+  });
+
+  it("projects an empty and a full month", () => {
+    const listing = { nightlyRate: 100, hostFeePct: 0, monthlyCosts: 500 };
+    expect(incomeProjection({ ...listing, occupancyPct: 0 })).toEqual({ bookedNightsPerMonth: 0, monthlyGross: 0, monthlyNet: -500, annualNet: -6000 });
+    expect(incomeProjection({ ...listing, occupancyPct: 100 })).toEqual({ bookedNightsPerMonth: 30, monthlyGross: 3000, monthlyNet: 2500, annualNet: 30000 });
+  });
+});
+
+describe("invalid input", () => {
+  const payout = { nightlyRate: 100, nights: 2, cleaningFee: 50, hostFeePct: 3 };
+  it.each([
+    { nightlyRate: NaN }, { nightlyRate: Infinity }, { cleaningFee: -1 }, { hostFeePct: -1 }, { nights: 1.5 }, { nights: -1 },
+  ])("is refused by the payout: %p", (wrong) => {
+    expect(() => hostPayout({ ...payout, ...wrong })).toThrow(RangeError);
+  });
+
+  const breakEven = { monthlyCosts: 1000, nightlyRate: 100, hostFeePct: 3, cleaningMarginPerStay: 0, avgStayNights: 2 };
+  it.each([
+    { monthlyCosts: -1 }, { nightlyRate: -1 }, { hostFeePct: -1 }, { avgStayNights: 0 }, { avgStayNights: 2.5 },
+  ])("is refused by the break-even: %p", (wrong) => {
+    expect(() => breakEvenOccupancy({ ...breakEven, ...wrong })).toThrow(RangeError);
+  });
+
+  const cleaning = { feeCharged: 100, cleanerCost: 80, turnoversPerMonth: 5 };
+  it.each([{ feeCharged: -1 }, { cleanerCost: -1 }, { turnoversPerMonth: -1 }, { turnoversPerMonth: NaN }])(
+    "is refused by the cleaning margin: %p",
+    (wrong) => {
+      expect(() => cleaningMargin({ ...cleaning, ...wrong })).toThrow(RangeError);
+    }
+  );
+
+  const projection = { nightlyRate: 100, occupancyPct: 50, hostFeePct: 3, monthlyCosts: 100 };
+  it.each([{ nightlyRate: -1 }, { monthlyCosts: -1 }, { hostFeePct: -1 }, { occupancyPct: -1 }, { occupancyPct: 100.5 }])(
+    "is refused by the projection: %p",
+    (wrong) => {
+      expect(() => incomeProjection({ ...projection, ...wrong })).toThrow(RangeError);
+    }
+  );
+});
