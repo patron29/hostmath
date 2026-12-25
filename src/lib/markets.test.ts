@@ -17,3 +17,11 @@ describe("marketSnapshot", () => {
     }
   });
 });
+
+describe("getMarket", () => {
+  it("finds a market by its address and nothing for an unknown one", () => {
+    expect(getMarket("lodi-ca")?.city).toBe("Lodi");
+    expect(getMarket("LODI-CA")).toBeUndefined();
+    expect(getMarket("")).toBeUndefined();
+  });
+});

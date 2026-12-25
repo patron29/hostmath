@@ -75,7 +75,8 @@ the same for every buyer. Try it with Stripe test keys before going live.
 ## Verify
 
 ```bash
-npm test              # unit tests (calculator math, validation)
+npm test              # every test
+npm run test:coverage # the same, and fails when coverage drops (CI runs this)
 npm run lint
 NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build
 ```

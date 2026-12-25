@@ -28,6 +28,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Tests for every page, component, API route and function in `src/`. CI fails when test
+  coverage drops below the limits in `jest.config.ts`.
 - **Target Nightly Rate** calculator: the rate that reaches a monthly goal.
 - Calculators keep their numbers in the address, after the `#`, so a reload or a copied
   link opens the same calculation. The numbers are not sent to the server.
