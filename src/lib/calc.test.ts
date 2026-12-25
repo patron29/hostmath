@@ -61,6 +61,30 @@ describe("breakEvenOccupancy", () => {
     expect(r.reachable).toBe(true);
   });
 
+  it("does not add a stay when the costs are covered exactly", () => {
+    // Per stay 80.96*7 + 12.50 = 579.22, the whole monthly cost.
+    const r = breakEvenOccupancy({
+      monthlyCosts: 579.22,
+      nightlyRate: 80.96,
+      hostFeePct: 0,
+      cleaningMarginPerStay: 12.5,
+      avgStayNights: 7,
+    });
+    expect(r.staysNeeded).toBe(1);
+    expect(r.nightsNeeded).toBe(7);
+  });
+
+  it("adds a stay when the costs are one cent more", () => {
+    const r = breakEvenOccupancy({
+      monthlyCosts: 579.23,
+      nightlyRate: 80.96,
+      hostFeePct: 0,
+      cleaningMarginPerStay: 12.5,
+      avgStayNights: 7,
+    });
+    expect(r.staysNeeded).toBe(2);
+  });
+
   it("reports unreachable when a stay contributes nothing", () => {
     const r = breakEvenOccupancy({
       monthlyCosts: 1000,
@@ -205,6 +229,11 @@ describe("formatUsd", () => {
   it("formats whole dollars", () => {
     expect(formatUsd(1234.56)).toBe("$1,235");
     expect(formatUsd(Infinity)).toBe("—");
+  });
+
+  it("shows a minus sign only when there is an amount behind it", () => {
+    expect(formatUsd(-0.4)).toBe("$0");
+    expect(formatUsd(-1234.56)).toBe("-$1,235");
   });
 });
 

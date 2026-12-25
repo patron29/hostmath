@@ -94,7 +94,8 @@ export function breakEvenOccupancy(input: BreakEvenInput): BreakEvenResult {
       reachable: false,
     };
   }
-  const staysNeeded = Math.ceil(input.monthlyCosts / perStay);
+  // Drop floating-point dust first, or an exact number of stays rounds up to one more.
+  const staysNeeded = Math.ceil(Number((input.monthlyCosts / perStay).toFixed(9)));
   const nightsNeeded = staysNeeded * input.avgStayNights;
   const occupancyPct = (nightsNeeded / 30) * 100;
   return {
@@ -205,5 +206,7 @@ export function formatUsd(n: number): string {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
+    // No minus sign on an amount that rounds to zero.
+    signDisplay: "negative",
   }).format(n);
 }

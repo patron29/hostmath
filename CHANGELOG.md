@@ -14,6 +14,18 @@ Changed, Deprecated, Removed, Fixed or Security.
 - New design for every page, built around the 30 nights of a month. The calculator comes
   first and its answer is drawn as well as written.
 
+### Fixed
+
+- **Break-Even Occupancy** no longer asks for one stay too many when the stays cover the
+  costs exactly.
+- An amount that rounds to zero is shown as `$0`, not `-$0`.
+
+### Security
+
+- Every page is sent with a content security policy and other browser security headers.
+- Checkout attempts are limited to 10 per IP address per minute, counted per server instance.
+- `npm audit` reports 0 findings. Next.js is 16.5.3.
+
 ### Added
 
 - **Target Nightly Rate** calculator: the rate that reaches a monthly goal.
