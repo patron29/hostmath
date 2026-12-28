@@ -11,6 +11,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- Plainer wording on the home, calculator, toolkit and market pages.
 - New design for every page, built around the 30 nights of a month. The calculator comes
   first and its answer is drawn as well as written.
 

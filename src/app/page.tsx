@@ -7,7 +7,7 @@ import { signupsOpen } from "@/lib/subscribers";
 import { toolkitSales } from "@/lib/toolkit";
 
 export const metadata = {
-  title: "HostMath — Short-Term Rental Profit Calculators",
+  title: "HostMath: Short-Term Rental Profit Calculators",
   description:
     "Free calculators for Airbnb hosts: real host payout, break-even occupancy, cleaning-fee margin, and income projections. Know your numbers before you set another rate.",
 };
@@ -20,7 +20,8 @@ export default function HomePage() {
         <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
           <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">Know what your rental actually earns.</h1>
           <p className="mt-4 mb-8 max-w-2xl text-lg md:mb-10 md:text-xl">
-            Most hosts set rates by gut feel. HostMath runs the real numbers — payout after fees, break-even occupancy, cleaning margin — in seconds.
+            HostMath works out your payout after fees, your break-even occupancy, and your
+            cleaning margin in seconds.
           </p>
           <PayoutCalculator />
           {signupsOpen() && (
@@ -54,7 +55,7 @@ export default function HomePage() {
             {onSale ? "One payment, yours forever." : "Not on sale yet."}
           </p>
           <Link href="/toolkit" className="btn mt-7">
-            {onSale ? "See the Toolkit — $29" : "Preview the Toolkit"}
+            {onSale ? "See the Toolkit ($29)" : "Preview the Toolkit"}
           </Link>
         </div>
       </section>

@@ -19,13 +19,13 @@ export const metadata: Metadata = {
   // "./" resolves to each page's own path.
   alternates: { canonical: "./" },
   title: {
-    default: "HostMath — Short-Term Rental Profit Calculators",
+    default: "HostMath: Short-Term Rental Profit Calculators",
     template: "%s | HostMath",
   },
   description:
     "Free calculators for Airbnb and short-term rental hosts: host payout, break-even occupancy, cleaning-fee margin, and income projections. Plus the Host Profit Toolkit.",
   openGraph: {
-    title: "HostMath — Short-Term Rental Profit Calculators",
+    title: "HostMath: Short-Term Rental Profit Calculators",
     description:
       "Know your real payout, break-even occupancy, and cleaning margin before you set another nightly rate.",
     type: "website",
