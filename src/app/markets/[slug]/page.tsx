@@ -23,7 +23,7 @@ export async function generateMetadata({
   if (!m) return {};
   return {
     title: `Short-Term Rentals in ${m.city}, ${m.state}`,
-    description: `Typical nightly rates, occupancy, and projected income for Airbnb hosts in ${m.city}, ${m.state} — with the break-even math worked out.`,
+    description: `Typical nightly rates, occupancy, and projected income for Airbnb hosts in ${m.city}, ${m.state}, with the break-even math worked out.`,
   };
 }
 

@@ -42,7 +42,8 @@ export default function ToolkitPage() {
         <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
           <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">The Host Profit Toolkit</h1>
           <p className="mt-4 max-w-2xl text-lg md:text-xl">
-            The calculators show you the numbers. The Toolkit is the working files behind them — the same spreadsheets and templates used to run real listings profitably.
+            The Toolkit is the set of spreadsheets and templates behind the calculators, the same
+            ones used to run real listings profitably.
           </p>
         </div>
       </div>

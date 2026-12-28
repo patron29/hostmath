@@ -39,7 +39,7 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Find the occupancy your short-term rental needs just to cover its monthly costs, based on your rate, costs, and average stay.",
     intro:
-      "Break-even occupancy is the floor under every pricing decision. If your market cannot deliver it, the listing loses money no matter how good the photos are.",
+      "Break-even occupancy is the occupancy that covers your costs. If your market cannot deliver it, the listing loses money no matter how good the photos are.",
     how: [
       "Each stay contributes its nightly revenue after the host fee, plus any cleaning margin you keep.",
       "Divide monthly fixed costs by that per-stay contribution and round up to whole stays.",
@@ -52,7 +52,7 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "See whether your Airbnb cleaning fee makes or loses money on every turnover, per month and per year.",
     intro:
-      "A cleaning fee set below your cleaner's price is a silent leak: every booking costs you money before the guest even arrives. This calculator annualizes that leak — or the profit.",
+      "When the cleaning fee is below your cleaner's price, every booking costs you money before the guest even arrives. This calculator shows that loss, or the profit, per month and per year.",
     how: [
       "Margin per turnover is the fee charged minus what the cleaner actually costs.",
       "Multiply by monthly turnovers for the monthly figure, then by twelve.",
@@ -65,11 +65,11 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Project monthly and annual net income for a short-term rental at any nightly rate and occupancy, after platform fees and monthly costs.",
     intro:
-      "Projections fail when they stop at gross revenue. This one subtracts the platform fee and your monthly costs, so the annual number is one you can budget against.",
+      "This projection subtracts the platform fee and your monthly costs, so you can budget against the annual number.",
     how: [
       "Booked nights come from occupancy applied to a 30-night month.",
       "Gross is booked nights times rate, minus the host fee.",
-      "Net subtracts monthly costs; annual is simply twelve honest months.",
+      "Net subtracts monthly costs. Annual is twelve of those months.",
     ],
     Component: ProjectionCalculator,
   },

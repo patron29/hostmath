@@ -14,7 +14,7 @@ const CALCS = [
   {
     href: "/calculators/cleaning-fee-margin",
     title: "Cleaning Fee Margin",
-    body: "Whether your cleaning fee quietly makes or loses money each turn.",
+    body: "Whether your cleaning fee makes or loses money each turn.",
   },
   {
     href: "/calculators/rental-income-projection",

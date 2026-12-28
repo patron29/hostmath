@@ -49,7 +49,7 @@ export const markets: Market[] = [
     typicalNightlyRate: 148,
     typicalOccupancyPct: 54,
     avgStayNights: 2,
-    note: "Wine-country weekends carry the calendar. Weekday rates need a clear discount ladder to keep occupancy from stalling.",
+    note: "Wine-country demand is mostly on weekends. Weekday rates need a clear discount ladder to keep occupancy from stalling.",
   },
 ];
 
