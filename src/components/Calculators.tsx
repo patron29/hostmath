@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import { Month, MonthKey } from "@/components/Month";
 import {
@@ -13,7 +13,7 @@ import {
 } from "@/lib/calc";
 import { useNumbers } from "@/components/use-numbers";
 
-export function PayoutCalculator() {
+export function PayoutCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ rate: 129, nights: 3, cleaning: 85, fee: 3 });
   const { rate, nights, cleaning, fee } = values;
   const r = useMemo(() => {
@@ -25,6 +25,7 @@ export function PayoutCalculator() {
   }, [rate, nights, cleaning, fee]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -54,7 +55,7 @@ export function PayoutCalculator() {
   );
 }
 
-export function BreakEvenCalculator() {
+export function BreakEvenCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ costs: 2100, rate: 129, fee: 3, margin: 25, stay: 3 });
   const { costs, rate, fee, margin, stay } = values;
   const r = useMemo(() => {
@@ -66,6 +67,7 @@ export function BreakEvenCalculator() {
   }, [costs, rate, fee, margin, stay]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -99,7 +101,7 @@ export function BreakEvenCalculator() {
   );
 }
 
-export function CleaningCalculator() {
+export function CleaningCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ feeCharged: 120, cost: 85, turns: 8 });
   const { feeCharged, cost, turns } = values;
   const r = useMemo(() => {
@@ -111,6 +113,7 @@ export function CleaningCalculator() {
   }, [feeCharged, cost, turns]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -146,7 +149,7 @@ export function CleaningCalculator() {
   );
 }
 
-export function ProjectionCalculator() {
+export function ProjectionCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ rate: 139, occ: 60, fee: 3, costs: 1900 });
   const { rate, occ, fee, costs } = values;
   const r = useMemo(() => {
@@ -158,6 +161,7 @@ export function ProjectionCalculator() {
   }, [rate, occ, fee, costs]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -188,7 +192,7 @@ export function ProjectionCalculator() {
 
 const OTHER_OCCUPANCIES = [40, 50, 60, 70, 80];
 
-export function TargetRateCalculator() {
+export function TargetRateCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ goal: 1500, costs: 2100, occ: 60, fee: 3 });
   const { goal, costs, occ, fee } = values;
   const rateAt = useMemo(() => {
@@ -204,6 +208,7 @@ export function TargetRateCalculator() {
   const rate = rateAt(occupancy);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>

@@ -17,13 +17,18 @@ export default function HomePage() {
   return (
     <>
       <section className="bg-field text-on-field">
-        <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
-          <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">Know what your rental actually earns.</h1>
-          <p className="mt-4 mb-8 max-w-2xl text-lg md:mb-10 md:text-xl">
-            HostMath works out your payout after fees, your break-even occupancy, and your
-            cleaning margin in seconds.
-          </p>
-          <PayoutCalculator />
+        <div className="wrap pt-6 pb-12 md:pt-10 md:pb-16">
+          <PayoutCalculator
+            intro={
+              <>
+                <h1 className="text-[min(3rem,12.3vw)] lg:text-6xl">Know what your rental actually earns.</h1>
+                <p className="mt-4 mb-8 text-lg">
+                HostMath works out your payout after fees, your break-even occupancy, and your
+                cleaning margin in seconds.
+                </p>
+              </>
+            }
+          />
           {signupsOpen() && (
             <div className="mt-10">
               <SubscribeForm source="hero" />
