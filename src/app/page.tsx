@@ -48,6 +48,7 @@ export default function HomePage() {
           <p className="mt-3 text-muted">
             Typical rates and occupancy for the markets we know first-hand, with the math worked for you.
           </p>
+          <p className="mt-3 text-muted">Figures are estimates for illustration, not a live market feed.</p>
         </div>
         <MarketList />
       </section>

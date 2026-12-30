@@ -11,6 +11,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- The home page says that its market figures are estimates, as the market pages do.
 - On a wide screen the headline and the inputs sit beside the answer, so the result shows
   without scrolling, and it stays in view while you fill in a long form.
 - A button that cannot be used yet is grey instead of faded.

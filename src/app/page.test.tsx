@@ -28,6 +28,10 @@ describe("home page", () => {
     expect(html).toContain("$458");
   });
 
+  it("says beside the market figures that they are estimates", () => {
+    expect(home({})).toContain("Figures are estimates for illustration, not a live market feed.");
+  });
+
   it("shows neither a price nor a sign-up form until both are set up", () => {
     const html = home({});
     expect(html).toContain("Not on sale yet.");
